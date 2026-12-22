@@ -70,8 +70,11 @@ async function download(){
   const t=[['Date','Staff name','Employee ID','Designation','From','To','Hours','Activity','Surgery / procedure','OT no.','Role in surgery','Patient UHID','Remarks'],
     ...list.map(e=>[e.work_date,e.profiles?.name,e.profiles?.emp_id,e.profiles?.designation,hm(e.start_time),hm(e.end_time),hrs(e).toFixed(2),e.activity,e.procedure_name,e.ot_number,e.surgery_role,e.patient_uhid,e.notes])];
   const csv='\ufeff'+t.map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const link=el('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download=`timesheet ${a} to ${b}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
-  say(`Downloaded ${list.length} entries.`);
+  const link=$('save');
+  if(link.href)URL.revokeObjectURL(link.href);
+  link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download=`timesheet ${a} to ${b}.csv`;
+  link.textContent=`Save file (${list.length} entries)`;link.hidden=false;link.click();
+  say('File ready. If it did not download, tap "Save file".');
 }
 
 $('date').value=$('dfrom').value=$('dto').value=today();
@@ -97,5 +100,6 @@ $('form').onsubmit=run(async()=>{
     const next=e.end_time;reset();$('from').value=next;await draw();say('Saved.');
   }finally{$('add').disabled=false}
 });
-$('dl').onclick=run(download);
+$('dl').onclick=run(async()=>{$('save').hidden=true;await download()});
+$('dfrom').oninput=$('dto').oninput=$('everyone').onchange=()=>$('save').hidden=true;
 run(start)();
