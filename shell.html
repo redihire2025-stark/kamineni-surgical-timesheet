@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Surgical department timesheet</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17212b;--mut:#5d6b79;--line:#d5dde4;--acc:#0b6e6e;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#10161b;--card:#19222a;--ink:#e7eef3;--mut:#9aabb8;--line:#2d3a45;--acc:#4cc2bd;--on:#05201f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0}h2{font-size:1.05rem;margin:0 0 10px}
+p{color:var(--mut);margin:4px 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.85rem;color:var(--mut)}
+input,select,textarea{width:100%;margin-top:3px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+button{font:inherit;padding:11px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;overflow-wrap:anywhere}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li button{padding:5px 10px;font-size:.85rem}
+#msg{color:var(--ink);min-height:1.4em;margin:8px 0 0}
+select{-webkit-appearance:none;appearance:none;padding-right:40px;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%2378909c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input,select{height:46px;min-width:0}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{min-width:0}textarea{resize:vertical}button{min-height:44px}
+:root{color-scheme:light dark}
+main{padding:16px max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.cols>section{min-width:0}
+#surg{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:560px){#surg{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){main{max-width:1120px;padding:28px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.cols>section:last-child{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}}
+@media(max-width:560px){.g{grid-template-columns:minmax(0,1fr)}#form>.g:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}#form>.g:first-child>label:last-child{grid-column:1/-1}.row button{flex:1 1 140px}h1{font-size:1.2rem}section{padding:12px}li{flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kamineni Surgical Department: timesheet</h1>
+<div class="row" style="margin:0 0 12px"><button type="button" class="alt" id="out" hidden>Sign out</button></div>
+<p id="msg" role="status"></p>
+<section id="auth" hidden><h2>Sign in</h2>
+<form id="authForm"><div class="g">
+<label>Email<input type="email" id="email" autocomplete="username" required></label>
+<label>Password<input type="password" id="password" autocomplete="current-password" minlength="8" required></label>
+</div><div class="row"><button type="button" id="signin">Sign in</button><button type="button" class="alt" id="signup">Create account</button></div></form></section>
+<section id="profile" hidden><h2>Your details</h2>
+<form id="profileForm"><div class="g">
+<label>Full name<input id="name" required maxlength="100"></label>
+<label>Employee ID<input id="emp" required maxlength="40"></label>
+<label>Designation<select id="role"><option>Consultant surgeon</option><option>Resident</option><option>Anaesthetist</option><option>OT nurse</option><option>Ward nurse</option><option>OT technician</option><option>Other staff</option></select></label>
+</div><div class="row"><button>Save</button></div></form></section>
+<section id="pending" hidden><h2>Waiting for approval</h2><p>Ask your department admin to approve your account.</p><button type="button" id="check">Check again</button></section>
+<div id="app" hidden>
+<section><p id="who"></p><label>Duty date<input type="date" id="date"></label></section>
+<div class="cols">
+<section><h2 id="formTitle">Add an activity</h2>
+<form id="form">
+<div class="g">
+<label>From<input type="time" id="from" required></label>
+<label>To<input type="time" id="to" required></label>
+<label>Activity<select id="act"><option>Ward rounds</option><option>Surgery</option><option>Pre-op</option><option>Post-op care</option><option>OPD</option><option>ICU</option><option>Emergency</option><option>Documentation</option><option>Meeting / teaching</option><option>Break</option><option>Other</option></select></label>
+</div>
+<div class="g" id="surg" hidden style="margin-top:10px">
+<label>Surgery / procedure name<input id="proc"></label>
+<label>OT number<input id="ot"></label>
+<label>Your role<select id="srole"><option>Lead surgeon</option><option>Assistant</option><option>Anaesthesia</option><option>Scrub nurse</option><option>Circulating nurse</option><option>Technician</option></select></label>
+<label>Patient UHID (no names)<input id="uhid"></label>
+</div>
+<label style="margin-top:10px">Other work done / remarks<textarea id="notes" rows="2"></textarea></label>
+<div class="row"><button id="add">Add entry</button><button type="button" class="alt" id="cancel" hidden>Cancel edit</button></div>
+</form></section>
+
+<section><h2>Your day</h2><div id="totals"></div><ul id="list"></ul></section>
+</div>
+<section><h2>Download timesheet</h2><div class="g">
+<label>From date<input type="date" id="dfrom"></label>
+<label>To date<input type="date" id="dto"></label></div>
+<label id="allrow" hidden><input type="checkbox" id="everyone" style="width:auto;height:auto"> Include all staff</label>
+<div class="row"><button type="button" id="dl">Download</button></div></section>
+<section id="admin" hidden><h2>Staff waiting for approval</h2><ul id="waiting"></ul></section>
+</div>
+</main>
+<script>/*APP*/</script>
+</body>
+</html>

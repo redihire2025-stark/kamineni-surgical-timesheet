@@ -1,0 +1,16 @@
+{
+  "name": "kamineni-surgical-timesheet",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --format=iife --outfile=bundle.js && node build.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@neon/neon-js": "^0.10.3",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
